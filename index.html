@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <title>Galeri Foto Wibu</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#4CAF50">
+    <meta property="og:title" content="Galeri Foto Wibu">
+    <meta property="og:description" content="Koleksi foto keren dengan Auto WebP">
+    <style>
+        /* CSS Variables untuk Dark Mode */
+        :root {
+            --bg-primary: #f4f7f6;
+            --bg-secondary: #ffffff;
+            --text-primary: #333333;
+            --text-secondary: #666666;
+            --card-shadow: 0 3px 10px rgba(0,0,0,0.08);
+            --border-color: #e0e0e0;
+            --dropzone-bg: #ffffff;
+            --toast-bg: #333333;
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #1a1a2e;
+            --bg-secondary: #16213e;
+            --text-primary: #eeeeee;
+            --text-secondary: #aaaaaa;
+            --card-shadow: 0 3px 10px rgba(0,0,0,0.3);
+            --border-color: #2a2a4a;
+            --dropzone-bg: #1a1a2e;
+            --toast-bg: #0f3460;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: var(--bg-primary); 
+            padding: 16px; 
+            transition: all 0.3s ease;
+            color: var(--text-primary);
+        }
+        
+        .container { max-width: 1200px; margin: auto; }
+        
+        .header { 
+            text-align: center; 
+            margin-bottom: 30px; 
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .header h1 { font-size: 1.8rem; }
+        .header p { font-size: 0.85rem; opacity: 0.8; margin-top: 5px; }
+        
+        .theme-toggle {
+            background: var(--bg-secondary);
+            border: none;
+            border-radius: 50px;
+            padding: 10px 20px;
+            cursor: pointer;
+            font-size: 1rem;
+            box-shadow: var(--card-shadow);
+            color: var(--text-primary);
+            transition: 0.3s;
+            font-weight: 600;
+        }
+        .theme-toggle:hover { transform: scale(1.05); }
+        
+        .view-toggle {
+            display: flex;
+            gap: 10px;
+            background: var(--bg-secondary);
+            padding: 5px;
+            border-radius: 50px;
+            box-shadow: var(--card-shadow);
+        }
+        .view-btn {
+            background: transparent;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: 0.3s;
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+        .view-btn.active {
+            background: #4CAF50;
+            color: white;
+        }
+        
+        .upload-area { 
+            background: var(--bg-secondary); 
+            padding: 20px; 
+            border-radius: 15px; 
+            margin-bottom: 20px; 
+            box-shadow: var(--card-shadow);
+        }
+        
+        #dropZone { 
+            border: 2px dashed #4CAF50; 
+            border-radius: 10px; 
+            padding: 40px 20px; 
+            text-align: center; 
+            cursor: pointer; 
+            transition: 0.3s; 
+            color: var(--text-secondary);
+            background: var(--dropzone-bg);
+            font-size: 1rem;
+        }
+        #dropZone:hover { background: #4CAF5010; border-color: #45a049; }
+        
+        .gallery.grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); 
+            gap: 20px; 
+        }
+        
+        .gallery.list { 
+            display: flex; 
+            flex-direction: column; 
+            gap: 15px; 
+        }
+        
+        .gallery.list .foto-card {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .gallery.list .foto-card img {
+            width: 100px;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+        
+        .gallery.list .info {
+            flex: 1;
+        }
+        
+        .gallery.list .btn-group {
+            flex-wrap: nowrap;
+        }
+        
+        .foto-card { 
+            background: var(--bg-secondary); 
+            border-radius: 12px; 
+            overflow: hidden; 
+            box-shadow: var(--card-shadow); 
+            transition: 0.3s; 
+            display: flex; 
+            flex-direction: column; 
+        }
+        .foto-card:hover { transform: translateY(-5px); box-shadow: 0 6px 20px rgba(0,0,0,0.15); }
+        .foto-card img { width: 100%; height: 200px; object-fit: cover; cursor: pointer; display: block; background: #eee; }
+        .gallery.list .foto-card img { width: 100px; height: 100px; }
+        .info { padding: 15px; font-size: 13px; color: var(--text-secondary); line-height: 1.6; flex-grow: 1; }
+        .info strong { color: var(--text-primary); }
+        
+        .btn-group { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+        .share-btn { 
+            background: #2196F3; 
+            color: white; 
+            border: none; 
+            padding: 8px 12px; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            font-weight: 600; 
+            flex: 1; 
+            font-size: 12px;
+            transition: 0.2s;
+        }
+        .share-btn:hover { opacity: 0.85; transform: scale(0.98); }
+        .share-twitter { background: #1DA1F2; }
+        .share-facebook { background: #4267B2; }
+        .share-wa { background: #25D366; }
+        .share-copy { background: #607D8B; }
+        .share-hd { background: #FF5722; }
+        
+        .modal { 
+            display: none; 
+            position: fixed; 
+            top: 0; 
+            left: 0; 
+            width: 100%; 
+            height: 100%; 
+            background: rgba(0,0,0,0.95); 
+            z-index: 1000; 
+            padding: 20px; 
+        }
+        .modal img { 
+            max-width: 95%; 
+            max-height: 95%; 
+            margin: auto; 
+            display: block; 
+            position: relative; 
+            top: 50%; 
+            transform: translateY(-50%); 
+            border-radius: 8px; 
+        }
+        .close { 
+            position: absolute; 
+            top: 15px; 
+            right: 25px; 
+            color: white; 
+            font-size: 40px; 
+            cursor: pointer; 
+            z-index: 1001; 
+        }
+        
+        .progress-container { margin-top: 15px; display: none; }
+        progress { width: 100%; height: 12px; border-radius: 10px; }
+        .toast { 
+            position: fixed; 
+            bottom: 20px; 
+            right: 20px; 
+            background: var(--toast-bg); 
+            color: white; 
+            padding: 12px 20px; 
+            border-radius: 10px; 
+            display: none; 
+            z-index: 2000;
+            font-size: 14px;
+        }
+        
+        .pagination { display: flex; justify-content: center; align-items: center; margin-top: 40px; gap: 15px; flex-wrap: wrap; }
+        .page-btn { 
+            padding: 10px 20px; 
+            border: none; 
+            background: var(--bg-secondary); 
+            color: var(--text-primary);
+            border-radius: 8px; 
+            cursor: pointer; 
+            box-shadow: var(--card-shadow); 
+            transition: 0.3s; 
+            font-weight: bold; 
+        }
+        .page-btn:hover:not(:disabled) { background: #4CAF50; color: white; }
+        .page-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .page-info { font-weight: bold; color: var(--text-primary); }
+        
+        .webp-badge { 
+            background: #4CAF50; 
+            color: white; 
+            padding: 2px 8px; 
+            border-radius: 20px; 
+            font-size: 10px; 
+            display: inline-block; 
+            margin-left: 5px; 
+        }
+        
+        @media (max-width: 600px) { 
+            .gallery.grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+            .gallery.list .foto-card { flex-direction: column; }
+            .gallery.list .foto-card img { width: 100%; height: 180px; }
+            .btn-group .share-btn { font-size: 10px; padding: 6px 8px; }
+            .header { flex-direction: column; text-align: center; }
+            .header h1 { font-size: 1.4rem; }
+        }
+        
+        @media (max-width: 480px) {
+            .gallery.grid { grid-template-columns: 1fr; }
+        }
+        
+        .loading-skeleton {
+            background: linear-gradient(90deg, var(--bg-secondary) 25%, var(--bg-primary) 50%, var(--bg-secondary) 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+            border-radius: 12px;
+            height: 250px;
+        }
+        @keyframes loading {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div>
+                <h1>Galeri Foto Wibu</h1>
+                <p>Google Drive | Auto WebP | Dark Mode</p>
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <div class="view-toggle">
+                    <button class="view-btn active" onclick="setViewMode('grid')" id="gridViewBtn">Grid</button>
+                    <button class="view-btn" onclick="setViewMode('list')" id="listViewBtn">List</button>
+                </div>
+                <button class="theme-toggle" onclick="toggleDarkMode()" id="themeToggle">Dark</button>
+            </div>
+        </div>
+        
+        <div class="upload-area">
+            <div id="dropZone">
+                Drag & drop atau klik untuk upload foto
+                <input type="file" id="fileInput" multiple accept="image/*" style="display:none">
+            </div>
+            <div id="progressContainer" class="progress-container">
+                <progress id="progressBar" value="0" max="100"></progress>
+                <div style="text-align: center; font-size: 12px; margin-top: 5px;" id="progressText">0%</div>
+            </div>
+        </div>
+        
+        <div id="gallery" class="gallery grid">
+            <div class="loading-skeleton" style="grid-column:1/-1; height:200px;"></div>
+        </div>
+
+        <div class="pagination" id="pagination">
+            <button class="page-btn" id="prevPage" disabled>Prev</button>
+            <span class="page-info" id="pageInfo">Page 1 of 1</span>
+            <button class="page-btn" id="nextPage" disabled>Next</button>
+        </div>
+    </div>
+    
+    <div id="modal" class="modal">
+        <span class="close" onclick="closeMdl()">×</span>
+        <img id="modalImg">
+    </div>
+    
+    <div id="toast" class="toast"></div>
+
+    <script>
+        // Konfigurasi - GANTI DENGAN URL WEB APP ANDA
+        const API_URL = 'https://script.google.com/macros/s/YOUR_SCRIPT_ID /exec';
+        
+        // Variabel Global
+        let currentPage = 1;
+        let allData = [];
+        let currentViewMode = 'grid';
+        const itemsPerPage = 8;
+        
+        // DOM Elements
+        const gallery = document.getElementById('gallery');
+        const modal = document.getElementById('modal');
+        const modalImg = document.getElementById('modalImg');
+        const toast = document.getElementById('toast');
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        const progressContainer = document.getElementById('progressContainer');
+        const progressBar = document.getElementById('progressBar');
+        const progressText = document.getElementById('progressText');
+
+        // Dark Mode
+        function toggleDarkMode() {
+            const html = document.documentElement;
+            const currentTheme = html.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            html.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            const themeBtn = document.getElementById('themeToggle');
+            themeBtn.textContent = newTheme === 'dark' ? 'Light' : 'Dark';
+        }
+        
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+        document.getElementById('themeToggle').textContent = savedTheme === 'dark' ? 'Light' : 'Dark';
+        
+        // View Mode
+        function setViewMode(mode) {
+            currentViewMode = mode;
+            gallery.className = `gallery ${mode}`;
+            document.getElementById('gridViewBtn').classList.toggle('active', mode === 'grid');
+            document.getElementById('listViewBtn').classList.toggle('active', mode === 'list');
+            localStorage.setItem('viewMode', mode);
+            renderGallery();
+        }
+        
+        const savedViewMode = localStorage.getItem('viewMode') || 'grid';
+        setViewMode(savedViewMode);
+        
+        function showToast(msg, isErr = false) {
+            toast.textContent = msg;
+            toast.style.backgroundColor = isErr ? '#ff5252' : '#4CAF50';
+            toast.style.display = 'block';
+            setTimeout(() => toast.style.display = 'none', 3000);
+        }
+        
+        function convertToWebP(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = (event) => {
+                    const img = new Image();
+                    img.src = event.target.result;
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        canvas.width = img.width;
+                        canvas.height = img.height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0);
+                        canvas.toBlob((blob) => {
+                            if (!blob) return reject("Canvas to Blob failed");
+                            const webpFile = new File([blob], file.name.replace(/\.[^/.]+$/, '.webp'), { type: 'image/webp' });
+                            resolve(webpFile);
+                        }, 'image/webp', 0.8);
+                    };
+                    img.onerror = (err) => reject("Gagal load gambar");
+                };
+                reader.onerror = (err) => reject("Gagal baca file");
+            });
+        }
+        
+        async function loadGallery() {
+            try {
+                gallery.innerHTML = '<div class="loading-skeleton" style="grid-column:1/-1; height:200px;"></div>';
+                const res = await fetch(`${API_URL}?action=getAllFoto`);
+                const result = await res.json();
+                if (result.success) {
+                    allData = result.data;
+                    renderGallery();
+                } else {
+                    gallery.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:50px;">Gagal memuat data</div>';
+                }
+            } catch (e) {
+                gallery.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:50px; color:red;">Error: ${e.message}</div>`;
+            }
+        }
+        
+        function renderGallery() {
+            if (allData.length === 0) {
+                gallery.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:50px;">Belum ada foto. Upload foto pertama!</div>';
+                updatePaginationUI();
+                return;
+            }
+            
+            const startIndex = (currentPage - 1) * itemsPerPage;
+            const endIndex = startIndex + itemsPerPage;
+            const pageData = allData.slice(startIndex, endIndex);
+            
+            gallery.innerHTML = '';
+            pageData.forEach(foto => {
+                const card = document.createElement('div');
+                card.className = 'foto-card';
+                const tgl = new Date(foto.tanggal).toLocaleDateString('id-ID');
+                const namaAman = escapeHtml(foto.nama);
+                
+                card.innerHTML = `
+                    <img src="${foto.url}" loading="lazy" onclick="openMdl('${foto.url}')" onerror="this.src='https://placehold.co/400x300?text=Error+Load'">
+                    <div class="info">
+                        <strong>${namaAman} <span class="webp-badge">WebP</span></strong><br>
+                        <small>${tgl} | ${foto.ukuran} KB | ${foto.views} views</small>
+                        <div class="btn-group">
+                            <button class="share-btn share-wa" onclick="shareToWhatsApp('${foto.url}', '${namaAman}')">WhatsApp</button>
+                            <button class="share-btn share-facebook" onclick="shareToFacebook('${foto.url}')">Facebook</button>
+                            <button class="share-btn share-twitter" onclick="shareToTwitter('${foto.url}', '${namaAman}')">Twitter</button>
+                            <button class="share-btn share-copy" onclick="copyLink('${foto.url}')">Copy Link</button>
+                            <button class="share-btn share-hd" onclick="tambahViewAndOpen('${foto.id}', '${foto.url}')">HD View</button>
+                        </div>
+                    </div>
+                `;
+                gallery.appendChild(card);
+            });
+            
+            updatePaginationUI();
+        }
+        
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        function updatePaginationUI() {
+            const totalPages = Math.ceil(allData.length / itemsPerPage);
+            document.getElementById('pageInfo').innerText = `Page ${currentPage} of ${totalPages || 1}`;
+            document.getElementById('prevPage').disabled = currentPage === 1;
+            document.getElementById('nextPage').disabled = currentPage >= totalPages;
+        }
+        
+        document.getElementById('prevPage').onclick = () => { 
+            if(currentPage > 1) { 
+                currentPage--; 
+                renderGallery(); 
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        };
+        document.getElementById('nextPage').onclick = () => { 
+            if(currentPage * itemsPerPage < allData.length) { 
+                currentPage++; 
+                renderGallery(); 
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        };
+        
+        // Share Functions
+        function shareToTwitter(imageUrl, fileName) {
+            const text = encodeURIComponent(`${fileName} - Galeri Foto Wibu`);
+            const url = encodeURIComponent(imageUrl);
+            window.open(`https://twitter.com/intent/tweet?text=${text}&url=${url}`, '_blank', 'width=600,height=400');
+        }
+        
+        function shareToFacebook(imageUrl) {
+            window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(imageUrl)}`, '_blank', 'width=600,height=400');
+        }
+        
+        function shareToWhatsApp(imageUrl, fileName) {
+            const text = encodeURIComponent(`${fileName}\nLihat foto ini:\n${imageUrl}`);
+            window.open(`https://wa.me/?text=${text}`, '_blank', 'width=600,height=400');
+        }
+        
+        function copyLink(url) {
+            navigator.clipboard.writeText(url);
+            showToast('Link foto disalin!');
+        }
+        
+        async function tambahViewAndOpen(id, url) {
+            const fd = new FormData();
+            fd.append('action', 'tambahView');
+            fd.append('id', id);
+            await fetch(API_URL, { method: 'POST', body: fd });
+            window.open(url, '_blank');
+        }
+        
+        // Upload Handler
+        async function handleFiles(files) {
+            for (let file of files) {
+                if (!file.type.startsWith('image/')) {
+                    showToast(`${file.name} bukan gambar`, true);
+                    continue;
+                }
+                
+                showToast(`Mengkonversi ${file.name} ke WebP...`);
+                progressContainer.style.display = 'block';
+                
+                try {
+                    const webpFile = await convertToWebP(file);
+                    const reader = new FileReader();
+                    reader.onload = async (e) => {
+                        const formData = new FormData();
+                        formData.append('action', 'upload');
+                        formData.append('foto', e.target.result);
+                        formData.append('nama', webpFile.name);
+                        
+                        progressBar.value = 50;
+                        progressText.textContent = "Uploading...";
+                        
+                        const res = await fetch(API_URL, { method: 'POST', body: formData });
+                        const out = await res.json();
+                        
+                        if (out.success) {
+                            showToast(`${webpFile.name} berhasil!`);
+                            await loadGallery();
+                            currentPage = 1;
+                        } else {
+                            showToast("Gagal: " + out.error, true);
+                        }
+                        progressContainer.style.display = 'none';
+                    };
+                    reader.readAsDataURL(webpFile);
+                } catch (err) {
+                    showToast("Error konversi: " + err, true);
+                    progressContainer.style.display = 'none';
+                }
+            }
+        }
+        
+        function openMdl(url) { 
+            modal.style.display = 'block'; 
+            modalImg.src = url; 
+        }
+        function closeMdl() { 
+            modal.style.display = 'none'; 
+        }
+        
+        // Event Listeners
+        dropZone.onclick = () => fileInput.click();
+        dropZone.ondragover = (e) => { e.preventDefault(); dropZone.style.background = '#4CAF5010'; };
+        dropZone.ondragleave = () => { dropZone.style.background = 'var(--dropzone-bg)'; };
+        dropZone.ondrop = (e) => {
+            e.preventDefault();
+            dropZone.style.background = 'var(--dropzone-bg)';
+            handleFiles(e.dataTransfer.files);
+        };
+        fileInput.onchange = (e) => handleFiles(e.target.files);
+        window.onclick = (e) => { if (e.target === modal) closeMdl(); };
+        
+        loadGallery();
+    </script>
+</body>
+</html>
